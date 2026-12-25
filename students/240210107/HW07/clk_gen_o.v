@@ -1,41 +1,34 @@
-module clk_gen(
-    output reg clk
-);
-    initial begin
-        clk = 1'b0;
-    end
-    always #10 clk = ~clk;
-endmodule
-module led_blink(
-    clk,
-    led_fast,
-    led_slow
-);
-    input clk;
-    output reg led_fast;
-    output reg led_slow;
-    reg [3:0] cnt_fast;
-    reg [5:0] cnt_slow;
-    initial begin
-        cnt_fast = 4'd0;
-        cnt_slow = 6'd0;
-        led_fast = 1'b0;
-        led_slow = 1'b0;
-    end
-    always @(posedge clk) begin
-        if (cnt_fast == 4'd4) begin
-            cnt_fast <= 4'd0;
-            led_fast <= ~led_fast;
+module clk_gen_o(clk, rst_n, clk_1hz, clk_2hz);
+    input        clk;
+    input        rst_n;
+    output       clk_1hz;
+    output       clk_2hz;
+    reg [8:0] cnt1 = 9'd0;
+    reg [7:0] cnt2 = 8'd0;
+    reg       clk1_r = 1'b0;
+    reg       clk2_r = 1'b0;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cnt1   <= 9'd0;
+            clk1_r <= 1'b0;
+        end else if (cnt1 == 9'd249) begin
+            cnt1   <= 9'd0;
+            clk1_r <= ~clk1_r;
         end else begin
-            cnt_fast <= cnt_fast + 4'd1;
+            cnt1 <= cnt1 + 1'b1;
         end
     end
-    always @(posedge clk) begin
-        if (cnt_slow == 6'd49) begin
-            cnt_slow <= 6'd0;
-            led_slow <= ~led_slow;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cnt2   <= 8'd0;
+            clk2_r <= 1'b0;
+        end else if (cnt2 == 8'd124) begin
+            cnt2   <= 8'd0;
+            clk2_r <= ~clk2_r;
         end else begin
-            cnt_slow <= cnt_slow + 6'd1;
+            cnt2 <= cnt2 + 1'b1;
         end
     end
+    assign clk_1hz = clk1_r;
+    assign clk_2hz = clk2_r;
 endmodule
